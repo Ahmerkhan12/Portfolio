@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import "./hero.css";
 import "./work.css";
+import "./career.css";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -34,7 +35,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body 
-        className="min-h-full flex flex-col bg-[#0A0A0A] text-[#F0F0F0] overflow-x-hidden"
+        className="min-h-full flex flex-col bg-background text-foreground overflow-x-hidden"
         suppressHydrationWarning
       >
         {children}

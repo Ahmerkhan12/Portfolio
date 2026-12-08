@@ -1,6 +1,9 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+import { useEffect, useRef } from "react";
 
 const experiences = [
   {
@@ -28,59 +31,65 @@ const experiences = [
 ];
 
 export default function Experience() {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const fillRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const fill = fillRef.current;
+    const head = headRef.current;
+    if (!track || !fill || !head) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const media = gsap.matchMedia();
+    media.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.set(head, { top: 0 });
+      const timeline = gsap.timeline({
+        scrollTrigger: {
+          id: "career-progress",
+          trigger: track,
+          start: "top 65%",
+          end: "bottom 65%",
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+      timeline
+        .fromTo(fill, { scaleY: 0 }, { scaleY: 1, duration: 1, ease: "none" }, 0)
+        .fromTo(head, { y: 0 }, { y: () => track.clientHeight, duration: 1, ease: "none" }, 0);
+    });
+    const refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => {
+      cancelAnimationFrame(refreshFrame);
+      media.revert();
+    };
+  }, []);
+
   return (
-    <section id="experience" className="py-32 px-8 bg-[#0A0A0A] border-y border-white/5">
+    <section id="experience" className="career-section py-32 px-8 bg-background border-y border-line" aria-labelledby="career-title">
       <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-20 text-center"
-        >
-          <h2 className="text-5xl font-black mb-4">
-            Professional <span className="text-zinc-600">Journey</span>
-          </h2>
-          <div className="h-1 w-20 bg-purple-neon mx-auto" />
-        </motion.div>
-
-        <div className="space-y-12 max-w-4xl mx-auto">
-          {experiences.map((exp, index) => (
-            <motion.div
-              key={exp.company}
-              initial={{ opacity: 0, x: index % 2 === 0 ? -30 : 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="relative pl-8 md:pl-0"
-            >
-              <div className="md:grid md:grid-cols-5 md:gap-12">
-                {/* Period */}
-                <div className="md:col-span-1 text-zinc-500 font-mono text-sm pt-2 mb-2 md:mb-0">
-                  {exp.period}
-                </div>
-
-                {/* Content */}
-                <div className="md:col-span-4 glass p-8 rounded-3xl relative">
-                  {/* Glowing Dot Indicator */}
-                  <div className="absolute -left-10 top-10 md:-left-6 w-4 h-4 rounded-full bg-purple-neon shadow-[0_0_10px_rgba(168,85,247,0.8)]" />
-                  
-                  <h3 className="text-2xl font-bold text-white mb-1">{exp.role}</h3>
-                  <h4 className="text-purple-neon font-medium mb-4">{exp.company}</h4>
-                  
-                  <p className="text-zinc-400 text-sm leading-relaxed mb-6">
-                    {exp.description}
-                  </p>
-
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {exp.highlights.map((item, i) => (
-                      <li key={i} className="flex items-start gap-2 text-xs text-zinc-500">
-                        <span className="text-purple-neon mt-1">▹</span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+        <div className="mb-20 text-center">
+          <h2 id="career-title" className="text-5xl font-black mb-4">Professional <span className="text-muted">Journey</span></h2>
+          <div className="h-1 w-20 bg-accent mx-auto" />
+        </div>
+        <div className="career-timeline">
+          <div className="career-track" ref={trackRef} aria-hidden="true">
+            <div className="career-fill" ref={fillRef} />
+            <div className="career-head" ref={headRef} />
+          </div>
+          {experiences.map((exp) => (
+            <article key={exp.company} className="career-entry">
+              <span className="career-milestone" aria-hidden="true" />
+              <p className="career-period text-muted font-mono text-sm">{exp.period}</p>
+              <div className="career-card glass p-8 rounded-3xl relative">
+                <h3 className="text-2xl font-bold text-foreground mb-1">{exp.role}</h3>
+                <h4 className="text-accent font-medium mb-4">{exp.company}</h4>
+                <p className="text-muted text-sm leading-relaxed mb-6">{exp.description}</p>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {exp.highlights.map((item) => <li key={item} className="flex items-start gap-2 text-xs text-muted"><span className="text-accent mt-1" aria-hidden="true">▹</span>{item}</li>)}
+                </ul>
               </div>
-            </motion.div>
+            </article>
           ))}
         </div>
       </div>

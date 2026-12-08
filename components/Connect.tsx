@@ -20,15 +20,14 @@ export default function Connect() {
   };
 
   return (
-    <section id="connect" className="py-32 px-8 bg-[#0A0A0A] relative overflow-hidden contain-render">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-purple-neon/10 blur-[90px] rounded-full pointer-events-none" />
+    <section id="connect" className="pt-32 pb-8 px-8 bg-background relative overflow-hidden contain-render">
 
       <div className="max-w-7xl mx-auto relative z-10">
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
-          className="glass p-12 md:p-20 rounded-[3rem] border border-white/10 gpu-layer"
+          className="glass p-12 md:p-20 rounded-[3rem] border border-line gpu-layer"
         >
           <div className="grid md:grid-cols-2 gap-16 items-start">
             {/* Left */}
@@ -37,13 +36,13 @@ export default function Connect() {
                 Ready to build <br />
                 <span className="text-gradient">the next big thing?</span>
               </h2>
-              <p className="text-zinc-400 mb-10 font-light">
+              <p className="text-muted mb-10 font-light">
                 I'm available for freelance projects and full-time opportunities. Let's create something extraordinary together.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <a
                   href="mailto:khanahmer526@gmail.com"
-                  className="px-8 py-4 bg-white text-black font-bold rounded-full hover:bg-zinc-200 transition-all active:scale-95 text-sm text-center"
+                  className="px-8 py-4 bg-accent text-white font-bold rounded-full hover:bg-accent-hover transition-all active:scale-95 text-sm text-center"
                 >
                   SAY HELLO
                 </a>
@@ -51,7 +50,7 @@ export default function Connect() {
                   href="https://linkedin.com/in/ahmer-khan-8b895a230"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-8 py-4 glass text-white font-bold rounded-full hover:bg-white/10 transition-all active:scale-95 text-sm text-center"
+                  className="px-8 py-4 glass text-foreground font-bold rounded-full hover:bg-tint transition-all active:scale-95 text-sm text-center"
                 >
                   LINKEDIN
                 </a>
@@ -66,7 +65,7 @@ export default function Connect() {
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 required
-                className="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-white placeholder-zinc-500 focus:outline-none focus:border-purple-neon/50 transition-colors"
+                className="bg-surface border border-line rounded-2xl px-5 py-4 text-foreground placeholder:text-muted focus:outline-none focus:border-accent transition-colors"
               />
               <input
                 type="email"
@@ -74,7 +73,7 @@ export default function Connect() {
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 required
-                className="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-white placeholder-zinc-500 focus:outline-none focus:border-purple-neon/50 transition-colors"
+                className="bg-surface border border-line rounded-2xl px-5 py-4 text-foreground placeholder:text-muted focus:outline-none focus:border-accent transition-colors"
               />
               <textarea
                 placeholder="Your Message"
@@ -82,12 +81,12 @@ export default function Connect() {
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
                 required
-                className="bg-white/5 border border-white/10 rounded-2xl px-5 py-4 text-white placeholder-zinc-500 focus:outline-none focus:border-purple-neon/50 transition-colors resize-none"
+                className="bg-surface border border-line rounded-2xl px-5 py-4 text-foreground placeholder:text-muted focus:outline-none focus:border-accent transition-colors resize-none"
               />
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="px-8 py-4 bg-white text-black font-bold rounded-full hover:bg-zinc-200 transition-all active:scale-95 disabled:opacity-50"
+                className="px-8 py-4 bg-accent text-white font-bold rounded-full hover:bg-accent-hover transition-all active:scale-95 disabled:opacity-50"
               >
                 {status === "loading" ? "Sending..." : "SEND MESSAGE"}
               </button>
@@ -101,14 +100,14 @@ export default function Connect() {
           </div>
         </motion.div>
 
-        <footer className="mt-20 pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
-          <p className="text-zinc-600 text-sm font-mono tracking-tighter">
+        <footer className="mt-10 pt-6 border-t border-line flex flex-col md:flex-row justify-between items-center gap-4 text-center">
+          <p className="text-muted text-sm font-mono">
             © 2026 AHMER KHAN • ALL RIGHTS RESERVED
           </p>
-          <div className="flex gap-8 text-zinc-600 text-xs font-mono tracking-widest uppercase">
-            <a href="#work" className="hover:text-purple-neon transition-colors">Work</a>
-            <a href="#experience" className="hover:text-purple-neon transition-colors">Experience</a>
-            <a href="#tech" className="hover:text-purple-neon transition-colors">Stack</a>
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-muted text-xs font-mono tracking-widest uppercase">
+            <a href="#work" className="hover:text-accent transition-colors">Work</a>
+            <a href="#experience" className="hover:text-accent transition-colors">Experience</a>
+            <a href="#tech" className="hover:text-accent transition-colors">Stack</a>
           </div>
         </footer>
       </div>
