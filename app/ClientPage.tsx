@@ -13,12 +13,12 @@ import PageMotion from "@/components/PageMotion";
 export default function ClientPage({ portraitSrc }: { portraitSrc?: string }) {
   const [loading, setLoading] = useState(true);
   const [introReady, setIntroReady] = useState(false);
-  const handleIntroComplete = useCallback(() => setLoading(false), []);
   const handleIntroReveal = useCallback(() => setIntroReady(true), []);
+  const handleIntroComplete = useCallback(() => setLoading(false), []);
 
   return (
-    <main className="relative min-h-screen bg-[#0A0A0A]">
-      {loading && <Loader onComplete={handleIntroComplete} onReveal={handleIntroReveal} />}
+    <main className="relative min-h-screen bg-background">
+      {loading && <Loader onReveal={handleIntroReveal} onComplete={handleIntroComplete} />}
       <PageMotion enabled={introReady} />
       <Navbar />
       <Hero portraitSrc={portraitSrc} />

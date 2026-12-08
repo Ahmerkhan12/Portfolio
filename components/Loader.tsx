@@ -5,17 +5,20 @@ import { useEffect, useState } from "react";
 let introShown = false;
 const marquee = "FULL STACK ENGINEER · MOBILE APPS · SCALABLE SYSTEMS · AI INTEGRATIONS · ";
 
-export default function Loader({ onComplete, onReveal }: { onComplete: () => void; onReveal: () => void }) {
+export default function Loader({ onReveal, onComplete }: { onReveal: () => void; onComplete: () => void }) {
   const [phase, setPhase] = useState<"visible" | "leaving" | "hidden">(() => introShown ? "hidden" : "visible");
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    if (introShown) { onReveal(); onComplete(); return; }
+    if (introShown) {
+      onReveal();
+      onComplete();
+      return;
+    }
     let cancelled = false;
     let frame = 0;
     let ready = false;
     let finishStarted: number | undefined;
-    let holdTimer: ReturnType<typeof setTimeout> | undefined;
     let exitTimer: ReturnType<typeof setTimeout> | undefined;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const started = performance.now();
@@ -36,17 +39,14 @@ export default function Loader({ onComplete, onReveal }: { onComplete: () => voi
       setProgress((previous) => previous === rounded ? previous : rounded);
       if (next >= 100) {
         introShown = true;
-        holdTimer = setTimeout(() => {
-          if (cancelled) return;
-          onReveal();
-          setPhase("leaving");
-          exitTimer = setTimeout(onComplete, reduced ? 100 : 300);
-        }, reduced ? 0 : 120);
+        onReveal();
+        setPhase("leaving");
+        exitTimer = setTimeout(onComplete, reduced ? 100 : 300);
       } else frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    return () => { cancelled = true; cancelAnimationFrame(frame); clearTimeout(holdTimer); clearTimeout(exitTimer); };
-  }, [onComplete, onReveal]);
+    return () => { cancelled = true; cancelAnimationFrame(frame); clearTimeout(exitTimer); };
+  }, [onReveal, onComplete]);
 
   if (phase === "hidden") return null;
   return (
@@ -54,7 +54,6 @@ export default function Loader({ onComplete, onReveal }: { onComplete: () => voi
       <div className="loader-marquee" aria-hidden="true">
         {Array.from({ length: 5 }, (_, index) => <div className={`loader-marquee-row ${index % 2 ? "reverse" : ""}`} key={index}><div className="loader-marquee-track"><span>{marquee}</span><span>{marquee}</span></div></div>)}
       </div>
-      <div className="loader-halo" aria-hidden="true" />
       <div className="loader-pill">
         <span className="loader-state"><span className="loader-dot" />{progress === 100 ? "READY" : "LOADING"}</span>
         <span className="loader-value">{progress}<span>%</span></span>

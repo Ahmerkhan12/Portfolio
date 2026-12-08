@@ -1,5 +1,8 @@
 "use client";
 
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
@@ -33,74 +36,68 @@ export default function Work() {
     const section = sectionRef.current;
     const rail = railRef.current;
     if (!section || !rail) return;
-    let cancelled = false;
-    let refreshFrame = 0;
-    let revert: (() => void) | undefined;
+    gsap.registerPlugin(ScrollTrigger);
+    const media = gsap.matchMedia();
+    media.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+      section.classList.add("is-scroll-driven");
+      const headerOffset = () => Math.ceil((document.querySelector(".site-header")?.getBoundingClientRect().height ?? 88) + 12);
+      const updateLayout = () => section.style.setProperty("--work-header-offset", `${headerOffset()}px`);
+      const distance = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
+      updateLayout();
+      ScrollTrigger.addEventListener("refreshInit", updateLayout);
 
-    void Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
-      if (cancelled) return;
-      gsap.registerPlugin(ScrollTrigger);
-      const media = gsap.matchMedia();
-      media.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-        section.classList.add("is-scroll-driven");
-        const headerOffset = () => Math.ceil((document.querySelector(".site-header")?.getBoundingClientRect().height ?? 88) + 12);
-        const updateLayout = () => section.style.setProperty("--work-header-offset", `${headerOffset()}px`);
-        const distance = () => Math.max(0, rail.scrollWidth - rail.clientWidth);
-        updateLayout();
-        ScrollTrigger.addEventListener("refreshInit", updateLayout);
-
-        const tween = gsap.fromTo(rail, { scrollLeft: 0 }, {
-          scrollLeft: distance,
-          ease: "none",
-          scrollTrigger: {
-            id: "project-scroll",
-            trigger: section,
-            start: () => `top ${headerOffset()}px`,
-            end: () => `+=${Math.max(1, distance())}`,
-            pin: true,
-            scrub: true,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            refreshPriority: 1,
-          },
-        });
-
-        const goToOffset = (offset: number, immediate = false) => {
-          const trigger = tween.scrollTrigger;
-          const travel = distance();
-          if (!trigger || !travel) return;
-          const progress = Math.max(0, Math.min(travel, offset)) / travel;
-          window.scrollTo({ top: trigger.start + progress * (trigger.end - trigger.start), behavior: immediate ? "instant" : "smooth" });
-        };
-        pinnedMoveRef.current = (direction) => {
-          const card = rail.firstElementChild;
-          if (!card) return;
-          const gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
-          goToOffset(rail.scrollLeft + direction * (card.getBoundingClientRect().width + gap));
-        };
-        const keyboard = (event: KeyboardEvent) => {
-          if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-            event.preventDefault();
-            pinnedMoveRef.current?.(event.key === "ArrowRight" ? 1 : -1);
-          } else if (event.key === "Home" || event.key === "End") {
-            event.preventDefault();
-            goToOffset(event.key === "Home" ? 0 : distance(), true);
-          }
-        };
-        rail.addEventListener("keydown", keyboard);
-        return () => {
-          pinnedMoveRef.current = null;
-          rail.removeEventListener("keydown", keyboard);
-          ScrollTrigger.removeEventListener("refreshInit", updateLayout);
-          section.classList.remove("is-scroll-driven");
-          section.style.removeProperty("--work-header-offset");
-        };
+      const tween = gsap.fromTo(rail, { scrollLeft: 0 }, {
+        scrollLeft: distance,
+        ease: "none",
+        scrollTrigger: {
+          id: "project-scroll",
+          trigger: section,
+          start: () => `top ${headerOffset()}px`,
+          end: () => `+=${Math.max(1, distance())}`,
+          pin: true,
+          scrub: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          refreshPriority: 1,
+        },
       });
-      refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
-      revert = () => media.revert();
-    }).catch(() => { /* Native horizontal browsing remains available if animation fails. */ });
 
-    return () => { cancelled = true; cancelAnimationFrame(refreshFrame); revert?.(); };
+      const goToOffset = (offset: number, immediate = false) => {
+        const trigger = tween.scrollTrigger;
+        const travel = distance();
+        if (!trigger || !travel) return;
+        const progress = Math.max(0, Math.min(travel, offset)) / travel;
+        window.scrollTo({ top: trigger.start + progress * (trigger.end - trigger.start), behavior: immediate ? "instant" : "smooth" });
+      };
+      pinnedMoveRef.current = (direction) => {
+        const card = rail.firstElementChild;
+        if (!card) return;
+        const gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
+        goToOffset(rail.scrollLeft + direction * (card.getBoundingClientRect().width + gap));
+      };
+      const keyboard = (event: KeyboardEvent) => {
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          pinnedMoveRef.current?.(event.key === "ArrowRight" ? 1 : -1);
+        } else if (event.key === "Home" || event.key === "End") {
+          event.preventDefault();
+          goToOffset(event.key === "Home" ? 0 : distance(), true);
+        }
+      };
+      rail.addEventListener("keydown", keyboard);
+      return () => {
+        pinnedMoveRef.current = null;
+        rail.removeEventListener("keydown", keyboard);
+        ScrollTrigger.removeEventListener("refreshInit", updateLayout);
+        section.classList.remove("is-scroll-driven");
+        section.style.removeProperty("--work-header-offset");
+      };
+    });
+    const refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => {
+      cancelAnimationFrame(refreshFrame);
+      media.revert();
+    };
   }, []);
 
   const move = (direction: number) => {
