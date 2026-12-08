@@ -1,14 +1,22 @@
 import { Resend } from "resend";
 import { NextResponse } from "next/server";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 export async function POST(req: Request) {
   const { name, email, message } = await req.json();
 
   if (!name || !email || !message) {
     return NextResponse.json({ error: "All fields are required." }, { status: 400 });
   }
+
+  // Mail credentials are required to send a message, not to build the site.
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey?.trim()) {
+    return NextResponse.json(
+      { error: "The contact form is temporarily unavailable. Please email khanahmer526@gmail.com." },
+      { status: 503 }
+    );
+  }
+  const resend = new Resend(apiKey);
 
   const { error } = await resend.emails.send({
     from: "Portfolio Contact <onboarding@resend.dev>",
