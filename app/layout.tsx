@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import "./hero.css";
 import "./work.css";
@@ -31,13 +32,20 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${inter.variable} h-full antialiased dark scroll-smooth`}
+      className={`${inter.variable} h-full antialiased scroll-smooth`}
       suppressHydrationWarning
     >
       <body 
         className="min-h-full flex flex-col bg-background text-foreground overflow-x-hidden"
         suppressHydrationWarning
       >
+        <Script id="portfolio-theme" strategy="beforeInteractive">
+          {`try {
+            if (localStorage.getItem("portfolio-theme") === "dark") {
+              document.documentElement.dataset.theme = "dark";
+            }
+          } catch {}`}
+        </Script>
         {children}
       </body>
     </html>
