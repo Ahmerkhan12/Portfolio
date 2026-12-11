@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { Chess, type PieceSymbol, type Square } from "chess.js";
+import styles from "./PortfolioChess.module.css";
 
 const names = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
-const symbols = { w: "♙♘♗♖♕♔", b: "♟♞♝♜♛♚" };
-const pieces = "pnbrqk";
+const symbols = { p: "♟", n: "♞", b: "♝", r: "♜", q: "♛", k: "♚" };
 const values = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
 const promotions = ["q", "r", "b", "n"] as const;
 
@@ -108,7 +108,7 @@ export default function PortfolioChess() {
           {promotions.map((piece) => <button key={piece} type="button" className="rounded-lg border border-line px-3 py-2 capitalize hover:bg-tint" onClick={() => move(promotion.from, promotion.to, piece)}>{names[piece]}</button>)}
         </div>
       )}
-      <div className="mx-auto grid max-w-[30rem] grid-cols-8 overflow-hidden rounded-xl border border-line" aria-label="Chessboard">
+      <div className={`${styles.board} mx-auto grid max-w-[30rem] grid-cols-8 overflow-hidden rounded-xl border-4 border-[#5c432b]`} aria-label="Chessboard">
         {game.board().flat().map((piece, index) => {
           const row = Math.floor(index / 8);
           const col = index % 8;
@@ -120,11 +120,13 @@ export default function PortfolioChess() {
               type="button"
               aria-label={`${square}${piece ? `, ${piece.color === "w" ? "White" : "Black"} ${names[piece.type]}` : ""}${target ? ", legal move" : ""}`}
               aria-pressed={square === selected}
-              className={`relative grid aspect-square place-items-center text-[clamp(1.3rem,4.5vw,2.7rem)] leading-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#243a52] ${square === selected ? "bg-[#e5b76a]" : (row + col) % 2 ? "bg-[#b79069]" : "bg-[#f5ead1]"}`}
+              className={`${styles.square} ${(row + col) % 2 ? styles.darkSquare : ""} relative grid aspect-square min-w-0 place-items-center focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#243a52]`}
               onClick={() => choose(square)}
             >
-              {piece && <span aria-hidden="true" className={piece.color === "w" ? "text-[#fffaf0] [-webkit-text-stroke:1px_#403629]" : "text-[#25343a]"}>{symbols[piece.color][pieces.indexOf(piece.type)]}</span>}
-              {target && <span aria-hidden="true" className="pointer-events-none absolute inset-1 rounded-full border-2 border-[#243a52]/70" />}
+              {col === 0 && <span aria-hidden="true" className={`${styles.coordinate} ${styles.rank}`}>{8 - row}</span>}
+              {row === 7 && <span aria-hidden="true" className={`${styles.coordinate} ${styles.file}`}>{square[0]}</span>}
+              {piece && <span aria-hidden="true" className={`${styles.piece} ${piece.color === "w" ? styles.whitePiece : styles.blackPiece}`}>{symbols[piece.type]}{"\uFE0E"}</span>}
+              {target && <span aria-hidden="true" className={`${styles.target} ${piece ? styles.capture : ""}`} />}
             </button>
           );
         })}

@@ -1,0 +1,69 @@
+.board {
+  container-type: inline-size;
+}
+
+.square {
+  --square-color: #f3e6ca;
+  --coordinate-color: #5c432b;
+  background: var(--square-color);
+}
+
+.darkSquare {
+  --square-color: #b88c63;
+  --coordinate-color: #2e2118;
+}
+
+.square[aria-pressed="true"] {
+  background: #e6ba62;
+  box-shadow: inset 0 0 0 3px #664621;
+}
+
+.piece {
+  position: relative;
+  font-family: "Segoe UI Symbol", "DejaVu Sans", "Apple Symbols", serif;
+  font-size: clamp(1.25rem, 10.4cqi, 3rem);
+  line-height: 1;
+  pointer-events: none;
+  paint-order: stroke fill;
+}
+
+.whitePiece {
+  color: #fffdf3;
+  -webkit-text-stroke: 2.5px #2e2118;
+  text-shadow: 0 2px 1px #2e211890;
+}
+
+.blackPiece {
+  color: #25343a;
+  -webkit-text-stroke: 1.5px #fff3d3;
+  text-shadow: 0 2px 1px #2e211880;
+}
+
+.coordinate {
+  position: absolute;
+  color: var(--coordinate-color);
+  font-size: clamp(0.5rem, 2.15cqi, 0.7rem);
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.rank { top: 3px; left: 3px; }
+.file { right: 3px; bottom: 3px; }
+
+.target {
+  position: absolute;
+  width: 25%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #324638ad;
+  pointer-events: none;
+}
+
+.capture {
+  inset: 3px;
+  width: auto;
+  aspect-ratio: auto;
+  border: 3px solid #324638;
+  background: transparent;
+}
