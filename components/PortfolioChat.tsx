@@ -7,11 +7,12 @@ import { projects, projectHref } from "@/lib/projects";
 
 const linkedIn = "https://www.linkedin.com/in/ahmer-khan-8b895a230/";
 const github = "https://github.com/Ahmerkhan12";
-const prompts = ["What has Ahmer built?", "Where has he worked?", "What’s on his GitHub?"];
+const prompts = ["Tell me about Ahmer", "What has Ahmer built?", "What’s on his GitHub?"];
 
 type Answer = {
   text: string;
   links?: { label: string; url: string }[];
+  repository?: Repository;
 };
 type Repository = { name: string; description: string | null; language: string | null; fork: boolean; url: string };
 type Exchange = { question: string; answer?: Answer };
@@ -20,19 +21,80 @@ function normalize(text: string) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-async function githubAnswer(question: string): Promise<Answer> {
+function readmeExcerpt(markdown: string, question: string, repository: Repository) {
+  const topic = /\b(install\w*|setup|set up|build locally|run|start|deploy\w*|prerequisites?)\b/i.test(question)
+    ? /install|set.?up|prerequisite|getting started|quickstart|run|build|deploy|usage/i
+    : /\b(technolog\w*|language|libraries|stack|dependencies|framework)\b/i.test(question)
+      ? /stack|technolog|dependenc|framework|built with|language/i
+      : /\b(features?|capabilit\w*)\b/i.test(question)
+        ? /features?|capabilit/i
+        : undefined;
+  const sections = markdown.replace(/<!--[\s\S]*?-->/g, "").split(/(?=^#{1,6}\s)/m).map((section) => {
+    const lines = section.trim().split(/\r?\n/);
+    const heading = lines[0]?.match(/^#{1,6}\s+(.+)/)?.[1] ?? "";
+    const body = (heading ? lines.slice(1) : lines).join("\n")
+      .replace(/!?\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)|!\[[^\]]*\]\([^)]*\)/g, "")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/<[^>]+>/g, "")
+      .replace(/^```[^\n]*$/gm, "")
+      .trim();
+    return { heading, body };
+  }).filter(({ body }) => body.length > 15);
+
+  const projectTerms = new Set(normalize(repository.name).split(" "));
+  const stop = new Set("what which about tell please project repository github ahmer does how works show this that with from could would it its me".split(" "));
+  const terms = normalize(question).split(" ").filter((word) => word.length > 2 && !stop.has(word) && !projectTerms.has(word));
+  const ranked = sections.map((section) => {
+    const heading = normalize(section.heading);
+    const body = normalize(section.body);
+    const score = topic
+      ? (topic.test(heading) ? 5 : 0)
+      : terms.reduce((total, word) => total + (heading.includes(word) ? 3 : body.includes(word) ? 1 : 0), 0);
+    return { ...section, score };
+  }).sort((first, second) => second.score - first.score);
+  const section = ranked[0];
+  if (!section || (topic && !section.score)) return undefined;
+  if (terms.length && !section.score && !/\b(what is|about|overview|does.*do|explain|describe)\b/i.test(question)) return undefined;
+  const excerpt = section.body.length > 700 ? `${section.body.slice(0, 700).trimEnd()}…` : section.body;
+  return section.heading && normalize(section.heading) !== normalize(repository.name) ? `${section.heading}\n${excerpt}` : excerpt;
+}
+
+async function answerRepository(question: string, repository: Repository): Promise<Answer> {
+  const links = [{ label: repository.name, url: repository.url }];
+  const details = [repository.description, repository.language ? `GitHub lists ${repository.language} as its primary language.` : null].filter(Boolean).join(" ");
+  try {
+    const response = await fetch(`/api/portfolio-repositories?repo=${encodeURIComponent(repository.name)}`, { signal: AbortSignal.timeout(7000) });
+    if (response.ok) {
+      const { markdown, source }: { markdown: string; source: string } = await response.json();
+      const excerpt = readmeExcerpt(markdown, question, repository);
+      links.push({ label: "Repository README", url: source });
+      if (excerpt) return { text: `${repository.name}\n${excerpt}`, links, repository };
+    }
+  } catch {
+    // Repository metadata is available even when the README request fails.
+  }
+  return { text: [repository.name, details, "I couldn’t verify more about that from the public repository documentation."].filter(Boolean).join("\n"), links, repository };
+}
+
+async function githubAnswer(question: string, explicit: boolean): Promise<Answer | undefined> {
   const profile = { label: "GitHub profile", url: github };
   try {
     const response = await fetch("/api/portfolio-repositories", { signal: AbortSignal.timeout(7000) });
     if (!response.ok) throw new Error("Repository lookup failed");
     const repositories: Repository[] = await response.json();
     const query = normalize(question);
-    const matching = repositories.filter((repo) => {
+    const named = repositories.filter((repo) => {
       const name = normalize(repo.name);
-      const language = normalize(repo.language ?? "");
-      return (name.length > 2 && ` ${query} `.includes(` ${name} `))
-        || (language.length > 2 && ` ${query} `.includes(` ${language} `));
+      const compactName = name.replaceAll(" ", "");
+      const terms = ` ${query} `;
+      return name.length > 2 && (name !== "portfolio" || explicit) && (terms.includes(` ${name} `) || terms.includes(` ${compactName} `));
     });
+    if (named.length === 1) return answerRepository(question, named[0]);
+    const matching = named.length ? named : explicit ? repositories.filter((repo) => {
+      const language = normalize(repo.language ?? "");
+      return language.length > 2 && ` ${query} `.includes(` ${language} `);
+    }) : [];
+    if (!explicit && !matching.length) return undefined;
     const featured = (matching.length ? matching : repositories.filter((repo) => !repo.fork)).slice(0, 4);
     if (!featured.length) return { text: "I couldn’t find any public repositories to list.", links: [profile] };
     return {
@@ -42,37 +104,48 @@ async function githubAnswer(question: string): Promise<Answer> {
       links: [...featured.map((repo) => ({ label: repo.name, url: repo.url })), profile],
     };
   } catch {
-    return { text: "I couldn’t load GitHub’s public repository list right now.", links: [profile] };
+    return explicit ? { text: "I couldn’t load GitHub’s public repository list right now.", links: [profile] } : undefined;
   }
 }
 
-async function answerQuestion(question: string): Promise<Answer> {
+async function answerQuestion(question: string, previousRepository?: Repository): Promise<Answer> {
   const query = normalize(question);
-  if (/\b(github|repos?|repositor(?:y|ies)|open source)\b/.test(query)) return githubAnswer(question);
-  if (/\b(linked\s?in)\b/.test(query)) return {
-    text: "Here’s Ahmer’s LinkedIn profile. I can answer career questions from the portfolio’s published timeline.",
-    links: [{ label: "LinkedIn profile", url: linkedIn }, { label: "Career timeline", url: "/#experience" }],
-  };
+  const noAnswer = { text: "I don’t have a verified answer to that in the portfolio or the public GitHub repository details I can access." };
+  const job = experiences[0];
+  const education = experiences[1];
+  if (/\b(github|repos?|repositor(?:y|ies)|open source)\b/.test(query)) return (await githubAnswer(question, true)) ?? noAnswer;
+  if (previousRepository && /\b(it|this project|that project)\b/.test(query)) return answerRepository(question, previousRepository);
+  if (/\b(?:how (?:old|tall)|age|birthday|birth date|family|salary|married|religion|home address|date of birth)\b/.test(query)) return noAnswer;
   const project = projects.find((item) => query.includes(normalize(item.title)));
   if (project) return {
     text: `${project.description}\nBuilt with ${project.tools}.`,
     links: [{ label: project.title, url: projectHref(project.id) }],
   };
-  if (/\b(educat\w*|degree|study|studied|university|college|student)\b/.test(query)) {
-    const education = experiences[1];
-    return { text: `${education.role}, ${education.period}. ${education.description}`, links: [{ label: "Career timeline", url: "/#experience" }] };
+  if (/\b(install\w*|set up|setup|run|features?|stack|built with|written in)\b/.test(query)) {
+    const repositoryAnswer = await githubAnswer(question, false);
+    if (repositoryAnswer) return repositoryAnswer;
+  }
+  if (/\b(educat\w*|degree|study|studied|university|college|student|school|academic)\b/.test(query)) {
+    const school = /\b(where|which|name|what)\b.*\b(university|college|school)\b|\bwhere\b.*\b(study|studied)\b/.test(query);
+    return {
+      text: `${school ? "The portfolio doesn’t name the institution. " : ""}${education.role}, ${education.period}. ${education.description}`,
+      links: [{ label: "Career timeline", url: "/#experience" }, { label: "LinkedIn profile", url: linkedIn }],
+    };
   }
   if (/\b(contact|email|hire|freelanc\w*|availab\w*|reach|book)\b/.test(query)) return {
     text: "Ahmer is available for freelance projects and full-time opportunities. You can reach him through the contact form or LinkedIn.",
     links: [{ label: "Contact Ahmer", url: "/#connect" }, { label: "LinkedIn profile", url: linkedIn }],
   };
-  if (/\b(experience|employer|work(?:ed|ing)?|career|solvevare|role)\b/.test(query)) {
-    const job = experiences[0];
+  if (/\b(experience|employer|work(?:ed|ing|s)?|career|solvevare|role|company|job)\b/.test(query) && !/\b(projects?|portfolio)\b/.test(query)) {
     return {
       text: `${job.role} at ${job.company}, ${job.period}. ${job.description}\n${job.highlights.join(". ")}.`,
       links: [{ label: "Career timeline", url: "/#experience" }],
     };
   }
+  if (/\b(stack|skills?|languages?|tech|frameworks?|tools?|technologies|programming)\b/.test(query) && !/\b(projects?|built|build)\b/.test(query)) return {
+    text: "Ahmer uses Python, JavaScript, TypeScript, PHP, and SQL. His work includes React, Next.js, Node.js, React Native, and Expo, plus LangChain, RAG, CLIP, and DINOv2 for applied AI.",
+    links: [{ label: "Technical stack", url: "/#tech" }],
+  };
   if (/\b(projects?|built|build|portfolio|erp|crm|mobile|rag|voice|ai)\b/.test(query)) {
     const terms = new Set(query.split(" "));
     const ranked = projects.map((item) => ({
@@ -85,15 +158,16 @@ async function answerQuestion(question: string): Promise<Answer> {
       links: featured.map((item) => ({ label: item.title, url: projectHref(item.id) })),
     };
   }
-  if (/\b(stack|skills?|languages?|tech|frameworks?|tools?)\b/.test(query)) return {
-    text: "Ahmer works with React, Next.js, Node.js, PHP and Python for full-stack development, React Native and Expo for mobile, and LangChain, RAG, CLIP and DINOv2 for applied AI.",
-    links: [{ label: "Technical stack", url: "/#tech" }],
+  if (/\b(linked\s?in)\b/.test(query)) return {
+    text: "Here’s Ahmer’s LinkedIn profile. The portfolio’s career timeline is available here for work and education questions.",
+    links: [{ label: "LinkedIn profile", url: linkedIn }, { label: "Career timeline", url: "/#experience" }],
   };
-  if (/\b(who|about|bio|ahmer)\b/.test(query) && query.split(" ").length < 6 && /\b(who|about|bio)\b/.test(query)) return {
-    text: "Ahmer Khan is a full-stack engineer who builds web platforms, mobile apps and applied AI tools.",
-    links: [{ label: "About Ahmer", url: "/about" }],
+  if (/\b(?:tell me (?:a (?:bit|little) |more )?about (?:ahmer(?: khan)?|him)|who (?:is|s) (?:ahmer(?: khan)?|he)|(?:about|introduce) ahmer(?: khan)?|(?:bio|biography|overview) (?:of |for )?ahmer(?: khan)?)\b/.test(query)) return {
+    text: `Ahmer Khan is a full-stack engineer who builds web platforms, mobile apps, and applied AI tools. His portfolio lists him as a ${job.role} at ${job.company} and describes work ranging from ERP and CRM systems to visual search and real-time voice applications.`,
+    links: [{ label: "About Ahmer", url: "/about" }, { label: "Projects", url: "/portfolio" }, { label: "LinkedIn profile", url: linkedIn }],
   };
-  return { text: "I don’t have a verified answer to that in the portfolio. Try asking about Ahmer’s projects, technical stack, work experience, education, or public GitHub repositories." };
+  if (/^(hi|hey|hello)( there)?$/.test(query)) return { text: "Hi! What would you like to know about Ahmer? You can ask about his background, projects, or technical skills." };
+  return (await githubAnswer(question, false)) ?? noAnswer;
 }
 
 export default function PortfolioChat() {
@@ -114,7 +188,7 @@ export default function PortfolioChat() {
     setQuestion("");
     setHistory((previous) => [...previous.slice(-19), { question: query }]);
     try {
-      const answer = await answerQuestion(query);
+      const answer = await answerQuestion(query, history.at(-1)?.answer?.repository);
       setHistory((previous) => [...previous.slice(0, -1), { question: query, answer }]);
     } finally {
       pending.current = false;
