@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu, SunMoon, X } from "lucide-react";
 
-const links = [{ href: "/#home", label: "Home" }, { href: "/about", label: "About" }, { href: "/portfolio", label: "Projects" }];
+const links = [{ href: "/#home", label: "Home" }, { href: "/about", label: "About" }, { href: "/portfolio", label: "Projects" }, { href: "/play", label: "Chess" }];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
