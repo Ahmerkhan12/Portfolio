@@ -32,7 +32,7 @@
 }
 .work-project-link { display: flex; flex-direction: column; height: 100%; color: inherit; }
 .project-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-shrink: 0; }
-.project-card-number { color: #777e76; font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: -2px; }
+.project-card-number { color: var(--accent); font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: -2px; }
 .project-card-heading > div { flex: 1; min-width: 0; text-align: right; }
 .work-section .project-card-heading h3 { margin: 0; color: var(--foreground); font-size: 18px; font-weight: 750; line-height: 1.45; letter-spacing: -.35px; }
 .project-card-heading p { margin-top: 4px; color: var(--muted); font: 8px/1.6 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; }

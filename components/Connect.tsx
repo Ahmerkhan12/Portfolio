@@ -42,7 +42,7 @@ export default function Connect() {
               <div className="flex flex-col sm:flex-row gap-4">
                 <a
                   href="mailto:khanahmer526@gmail.com"
-                  className="px-8 py-4 bg-accent text-white font-bold rounded-full hover:bg-accent-hover transition-all active:scale-95 text-sm text-center"
+                  className="px-8 py-4 bg-action text-white font-bold rounded-full hover:bg-action-hover transition-all active:scale-95 text-sm text-center"
                 >
                   SAY HELLO
                 </a>
@@ -86,7 +86,7 @@ export default function Connect() {
               <button
                 type="submit"
                 disabled={status === "loading"}
-                className="px-8 py-4 bg-accent text-white font-bold rounded-full hover:bg-accent-hover transition-all active:scale-95 disabled:opacity-50"
+                className="px-8 py-4 bg-action text-white font-bold rounded-full hover:bg-action-hover transition-all active:scale-95 disabled:opacity-50"
               >
                 {status === "loading" ? "Sending..." : "SEND MESSAGE"}
               </button>

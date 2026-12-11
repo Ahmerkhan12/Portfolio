@@ -1,15 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fcfaf6;
-  --foreground: #23243a;
+  /* Sanzo Wada, A Dictionary of Color Combinations, plate 296. */
+  --wada-yellow: #f5ecc2;
+  --background: #fdfcf4;
+  --foreground: #25343a;
   --surface: #fff;
-  --muted: #56586c;
-  --line: #dcd9e8;
-  --accent: #4937b1;
-  --accent-hover: #362782;
-  --tint: #efecfc;
+  --muted: #4d5b61;
+  --line: #ded4bd;
+  --accent: #71502f;
+  --action: #34454c;
+  --action-hover: #465c64;
+  --tint: #faf5df;
+  --contact-tint: #f9f0ea;
+  --watermark-fill: #f1e6d9;
+  --watermark-outline: #e9d6c0;
   --paper: var(--foreground);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #20292d;
+  --foreground: #f7f0e3;
+  --surface: #293438;
+  --muted: #c3c9c6;
+  --line: #526166;
+  --accent: #e4b891;
+  --action: #34454c;
+  --action-hover: #465c64;
+  --tint: #242f33;
+  --contact-tint: #2f2b29;
+  --watermark-fill: #303c40;
+  --watermark-outline: #3b4a4f;
 }
 
 @theme inline {
@@ -19,7 +42,8 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
   --color-tint: var(--tint);
   --color-purple-neon: var(--accent);
   --color-blue-neon: #3b82f6;
@@ -85,14 +109,14 @@ body::-webkit-scrollbar {
 /* Portfolio design system: editorial type, a precise grid, restrained colour. */
 html { scroll-padding-top: 100px; }
 body { color: var(--paper); }
-::selection { background: #ddd4ff; color: var(--foreground); }
+::selection { background: var(--wada-yellow); color: #25343a; }
 a, button { -webkit-tap-highlight-color: transparent; }
 a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
 .site-header { position: fixed; inset: 0 0 auto; z-index: 50; border-bottom: 1px solid transparent; transition: background-color .2s, border-color .2s; }
 .site-header.is-scrolled { background: var(--background); border-color: var(--line); }
 
 #tech { background: var(--tint); }
-#connect { background: #f7f4fd; }
+#connect { background: var(--contact-tint); }
 .site-nav { position: relative; max-width: 1440px; margin: auto; padding: 29px 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .brand-wordmark { font-size: 23px; line-height: 1; font-weight: 750; letter-spacing: -1px; color: var(--paper); }
 .brand-wordmark > span { color: var(--accent); }
@@ -101,6 +125,11 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .desktop-nav a:hover, .desktop-nav a[aria-current], .mobile-nav a[aria-current] { color: var(--paper); }
 .desktop-nav a[aria-current]::after { content: ''; display: block; width: 3px; height: 3px; background: var(--accent); border-radius: 50%; margin: 7px auto -10px; }
 .nav-actions { display: flex; align-items: center; gap: 14px; }
+.theme-toggle { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--foreground); cursor: pointer; }
+.theme-toggle:hover { background: var(--tint); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.theme-to-light, [data-theme="dark"] .theme-to-dark { display: none; }
+[data-theme="dark"] .theme-to-light { display: block; }
 .nav-contact { display: inline-flex; align-items: center; gap: 22px; padding: 10px 0; font-size: 12px; border-bottom: 1px solid var(--line); }
 .nav-contact:hover { border-color: var(--accent); color: var(--accent); }
 .menu-toggle { display: none; align-items: center; justify-content: center; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; cursor: pointer; }
