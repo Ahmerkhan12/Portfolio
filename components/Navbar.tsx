@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowUpRight, Menu, SunMoon, X } from "lucide-react";
 
 const links = [{ href: "/#home", label: "Home" }, { href: "/about", label: "About" }, { href: "/portfolio", label: "Projects" }];
 
@@ -58,9 +58,8 @@ export default function Navbar() {
         </div>
         <div className="nav-actions">
           <Link href="/#connect" className="nav-contact" onClick={() => setMenuOpen(false)}>Let’s talk <ArrowUpRight size={16} aria-hidden="true" /></Link>
-          <button className="theme-toggle" type="button" onClick={toggleTheme}>
-            <span className="theme-to-dark"><Moon size={18} aria-hidden="true" /><span className="sr-only">Switch to dark mode</span></span>
-            <span className="theme-to-light"><Sun size={18} aria-hidden="true" /><span className="sr-only">Switch to light mode</span></span>
+          <button className="theme-toggle" type="button" aria-label="Toggle color mode" title="Toggle color mode" onClick={toggleTheme}>
+            <SunMoon size={18} aria-hidden="true" />
           </button>
           <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="mobile-navigation" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? <X size={22} /> : <Menu size={22} />}

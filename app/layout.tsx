@@ -5,6 +5,7 @@ import "./globals.css";
 import "./hero.css";
 import "./work.css";
 import "./career.css";
+import "./theme.css";
 
 const inter = Inter({
   variable: "--font-inter",

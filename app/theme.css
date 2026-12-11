@@ -1,0 +1,30 @@
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #20292d;
+  --foreground: #f7f0e3;
+  --surface: #293438;
+  --muted: #c3c9c6;
+  --line: #526166;
+  --accent: #e4b891;
+  --action: #34454c;
+  --action-hover: #465c64;
+  --tint: #242f33;
+  --contact-tint: #2f2b29;
+  --watermark-fill: #303c40;
+  --watermark-outline: #3b4a4f;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.theme-toggle:hover { background: var(--tint); }
+.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
