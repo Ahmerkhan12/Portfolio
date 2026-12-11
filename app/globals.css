@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f5ef;
-  --foreground: #20231f;
+  --background: #fcfaf6;
+  --foreground: #23243a;
   --surface: #fff;
-  --muted: #555b54;
-  --line: #dedcd3;
-  --accent: #315c78;
-  --accent-hover: #244760;
-  --tint: #edf1f2;
+  --muted: #56586c;
+  --line: #dcd9e8;
+  --accent: #4937b1;
+  --accent-hover: #362782;
+  --tint: #efecfc;
   --paper: var(--foreground);
 }
 
@@ -85,11 +85,14 @@ body::-webkit-scrollbar {
 /* Portfolio design system: editorial type, a precise grid, restrained colour. */
 html { scroll-padding-top: 100px; }
 body { color: var(--paper); }
-::selection { background: #dbe8ef; color: var(--foreground); }
+::selection { background: #ddd4ff; color: var(--foreground); }
 a, button { -webkit-tap-highlight-color: transparent; }
 a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
 .site-header { position: fixed; inset: 0 0 auto; z-index: 50; border-bottom: 1px solid transparent; transition: background-color .2s, border-color .2s; }
-.site-header.is-scrolled { background: #f7f5eff8; border-color: var(--line); }
+.site-header.is-scrolled { background: var(--background); border-color: var(--line); }
+
+#tech { background: var(--tint); }
+#connect { background: #f7f4fd; }
 .site-nav { position: relative; max-width: 1440px; margin: auto; padding: 29px 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .brand-wordmark { font-size: 23px; line-height: 1; font-weight: 750; letter-spacing: -1px; color: var(--paper); }
 .brand-wordmark > span { color: var(--accent); }

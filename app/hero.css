@@ -3,7 +3,7 @@
   --hero-bg: var(--background);
   --hero-accent: var(--accent);
   --hero-ink: var(--foreground);
-  background: var(--hero-bg);
+  background: linear-gradient(120deg, var(--hero-bg) 15%, var(--tint));
   color: var(--hero-ink);
   overflow: clip;
 }
@@ -21,8 +21,8 @@
 }
 .hero-name-scroll { position: absolute; inset: calc(12% + 24px) 0 auto; z-index: -2; pointer-events: none; }
 .hero-name {
-  color: #e7e5dc;
-  -webkit-text-stroke: 1.5px #d6d8d2;
+  color: #e6e0f7;
+  -webkit-text-stroke: 1.5px #d9d0ef;
   text-align: center;
   font-size: clamp(190px, 28.4vw, 520px);
   line-height: .8;

@@ -1,5 +1,6 @@
 /* Original compact, column-based home-page project section. */
 .work-section {
+  background: var(--tint);
   width: 100%;
   max-width: none;
   margin: 0;
