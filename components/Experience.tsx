@@ -55,16 +55,22 @@ export default function Experience() {
             <div className="career-head" ref={headRef} />
           </div>
           {experiences.map((exp) => (
-            <article key={exp.company} className="career-entry">
+            <article key={`${exp.company}-${exp.role}`} className="career-entry">
               <span className="career-milestone" aria-hidden="true" />
               <p className="career-period text-muted font-mono text-sm">{exp.period}</p>
               <div className="career-card glass p-8 rounded-3xl relative">
                 <h3 className="text-2xl font-bold text-foreground mb-1">{exp.role}</h3>
-                <h4 className="text-accent font-medium mb-4">{exp.company}</h4>
-                <p className="text-muted text-sm leading-relaxed mb-6">{exp.description}</p>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {exp.highlights.map((item) => <li key={item} className="flex items-start gap-2 text-xs text-muted"><span className="text-accent mt-1" aria-hidden="true">▹</span>{item}</li>)}
-                </ul>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <p className="font-medium text-accent">{exp.company}</p>
+                  {exp.employment && <span className="rounded-full border border-line bg-tint px-2.5 py-0.5 text-xs font-medium text-muted">{exp.employment}</span>}
+                  {exp.location && <p className="text-sm text-muted">{exp.location}</p>}
+                </div>
+                {exp.description && <p className="mt-4 text-sm leading-relaxed text-muted">{exp.description}</p>}
+                {exp.highlights && (
+                  <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {exp.highlights.map((item) => <li key={item} className="flex items-start gap-2 text-xs text-muted"><span className="text-accent mt-1" aria-hidden="true">▹</span>{item}</li>)}
+                  </ul>
+                )}
               </div>
             </article>
           ))}

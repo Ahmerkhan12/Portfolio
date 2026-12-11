@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, Send } from "lucide-react";
-import { experiences } from "@/lib/experience";
+import { education, solvevareExperience, workExperiences } from "@/lib/experience";
 import { projects, projectHref } from "@/lib/projects";
 
 const linkedIn = "https://www.linkedin.com/in/ahmer-khan-8b895a230/";
@@ -113,8 +113,7 @@ async function githubAnswer(question: string, explicit: boolean): Promise<Answer
 async function answerQuestion(question: string, previousRepository?: Repository): Promise<Answer> {
   const query = normalize(question);
   const noAnswer = { text: "I don’t have a verified answer to that in the portfolio or the public GitHub repository details I can access." };
-  const job = experiences[0];
-  const education = experiences[1];
+  const job = solvevareExperience;
   if (/\b(github|repos?|repositor(?:y|ies)|open source)\b/.test(query)) return (await githubAnswer(question, true)) ?? noAnswer;
   if (previousRepository && /\b(it|this project|that project)\b/.test(query)) return answerRepository(question, previousRepository);
   if (/\b(?:how (?:old|tall)|age|birthday|birth date|family|salary|married|religion|home address|date of birth)\b/.test(query)) return noAnswer;
@@ -141,9 +140,20 @@ async function answerQuestion(question: string, previousRepository?: Repository)
     text: "Ahmer is available for freelance projects and full-time opportunities. You can reach him through the contact form or LinkedIn.",
     links: [{ label: "Contact Ahmer", url: "/#connect" }, { label: "LinkedIn profile", url: linkedIn }],
   };
-  if (/\b(experience|employer|work(?:ed|ing|s)?|career|solvevare|role|company|job)\b/.test(query) && !/\b(projects?|portfolio)\b/.test(query)) {
+  const namedCompany = workExperiences.filter(({ company }) => query.includes(normalize(company)));
+  const matchingRoles = (namedCompany.length ? namedCompany : workExperiences).filter(({ role }) =>
+    query.includes(normalize(role)) || (/\bdesign(?:er|ing)?\b/.test(query) && role.includes("Designer")),
+  );
+  const specificRoles = matchingRoles.length ? matchingRoles : namedCompany;
+  if (specificRoles.length || (/\b(experience|employer|work(?:ed|ing|s)?|career|role|company|job|freelanc\w*)\b/.test(query) && !/\b(projects?|portfolio)\b/.test(query))) {
+    const roles = specificRoles.length ? specificRoles : workExperiences;
     return {
-      text: `${job.role} at ${job.company}, ${job.period}. ${job.description}\n${job.highlights.join(". ")}.`,
+      text: roles.map(({ role, company, period, employment, location, description, highlights }) => [
+        `${role} · ${company} · ${period}`,
+        [employment, location].filter(Boolean).join(" · "),
+        description,
+        roles.length === 1 && highlights?.join(". ").concat("."),
+      ].filter(Boolean).join("\n")).join("\n\n"),
       links: [{ label: "Career timeline", url: "/#experience" }],
     };
   }
