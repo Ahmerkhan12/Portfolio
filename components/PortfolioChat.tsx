@@ -35,6 +35,7 @@ function readmeExcerpt(markdown: string, question: string, repository: Repositor
     const body = (heading ? lines.slice(1) : lines).join("\n")
       .replace(/!?\[!\[[^\]]*\]\([^)]*\)\]\([^)]*\)|!\[[^\]]*\]\([^)]*\)/g, "")
       .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/<br\s*\/?>/gi, "\n")
       .replace(/<[^>]+>/g, "")
       .replace(/^```[^\n]*$/gm, "")
       .trim();
@@ -52,7 +53,8 @@ function readmeExcerpt(markdown: string, question: string, repository: Repositor
       : terms.reduce((total, word) => total + (heading.includes(word) ? 3 : body.includes(word) ? 1 : 0), 0);
     return { ...section, score };
   }).sort((first, second) => second.score - first.score);
-  const section = ranked[0];
+  const asksForOverview = !topic && /\b(?:what is|tell me about|overview|describe)\b/i.test(question);
+  const section = asksForOverview ? sections[0] && { ...sections[0], score: 1 } : ranked[0];
   if (!section || (topic && !section.score)) return undefined;
   if (terms.length && !section.score && !/\b(what is|about|overview|does.*do|explain|describe)\b/i.test(question)) return undefined;
   const excerpt = section.body.length > 700 ? `${section.body.slice(0, 700).trimEnd()}…` : section.body;
@@ -121,9 +123,12 @@ async function answerQuestion(question: string, previousRepository?: Repository)
     text: `${project.description}\nBuilt with ${project.tools}.`,
     links: [{ label: project.title, url: projectHref(project.id) }],
   };
-  if (/\b(install\w*|set up|setup|run|features?|stack|built with|written in)\b/.test(query)) {
+  const mayNameProject = /\b(install\w*|set up|setup|run|features?|stack|built with|written in|projects?)\b/.test(query);
+  const asksForProjectList = /\bwhat (?:has|did) (?:ahmer|he) (?:built|build)\b|\b(?:his|ahmer s|your) projects\b|\b(?:list|show me) (?:some |the )?projects\b/.test(query);
+  if (mayNameProject && !asksForProjectList) {
     const repositoryAnswer = await githubAnswer(question, false);
     if (repositoryAnswer) return repositoryAnswer;
+    if (/\b(?:tell me about|what is|describe) (?!the (?:projects|portfolio)\b).+\bproject$/.test(query)) return noAnswer;
   }
   if (/\b(educat\w*|degree|study|studied|university|college|student|school|academic)\b/.test(query)) {
     const school = /\b(where|which|name|what)\b.*\b(university|college|school)\b|\bwhere\b.*\b(study|studied)\b/.test(query);
@@ -167,7 +172,7 @@ async function answerQuestion(question: string, previousRepository?: Repository)
     links: [{ label: "About Ahmer", url: "/about" }, { label: "Projects", url: "/portfolio" }, { label: "LinkedIn profile", url: linkedIn }],
   };
   if (/^(hi|hey|hello)( there)?$/.test(query)) return { text: "Hi! What would you like to know about Ahmer? You can ask about his background, projects, or technical skills." };
-  return (await githubAnswer(question, false)) ?? noAnswer;
+  return (mayNameProject ? undefined : await githubAnswer(question, false)) ?? noAnswer;
 }
 
 export default function PortfolioChat() {
