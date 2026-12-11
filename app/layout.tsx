@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import Script from "next/script";
+import PortfolioChatPopup from "@/components/PortfolioChatPopup";
 import "./globals.css";
 import "./hero.css";
 import "./work.css";
@@ -48,6 +49,7 @@ export default function RootLayout({
           } catch {}`}
         </Script>
         {children}
+        <PortfolioChatPopup />
       </body>
     </html>
   );
